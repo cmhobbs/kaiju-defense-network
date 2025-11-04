@@ -1,9 +1,13 @@
 package kaiju
 
 import (
+	"bytes"
+	"io"
 	"math/rand"
+	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNewKaijuGenerator(t *testing.T) {
@@ -129,5 +133,58 @@ func TestGenerateMultiple(t *testing.T) {
 		if sighting.Timestamp.Unix() <= 0 {
 			t.Errorf("Sighting %d has invalid Unix timestamp: %v", i, sighting.Timestamp.Unix())
 		}
+	}
+}
+
+func TestPrintSingleSighting(t *testing.T) {
+	// Create a test sighting with known values
+	testTime := time.Date(2024, 11, 15, 14, 30, 0, 0, time.UTC)
+	testSighting := Sighting{
+		Kaiju: Kaiju{
+			Name:        "GigaZilla",
+			Location:    "Tokyo",
+			ThreatLevel: "Critical",
+			Size:        "Colossal",
+			Behavior:    "Aggressive",
+		},
+		Timestamp: testTime,
+	}
+
+	// Capture stdout
+	oldStdout := os.Stdout
+	r, w, _ := os.Pipe()
+	os.Stdout = w
+
+	// Call the function
+	PrintSingleSighting(testSighting)
+
+	// Restore stdout and read captured output
+	w.Close()
+	os.Stdout = oldStdout
+
+	var buf bytes.Buffer
+	io.Copy(&buf, r)
+	output := buf.String()
+
+	// Verify that the output contains expected information
+	expectedStrings := []string{
+		"GigaZilla",
+		"Tokyo",
+		"Critical",
+		"Colossal",
+		"Aggressive",
+		"KAIJU SIGHTING ALERT",
+		"SIGHTING DETAILS",
+	}
+
+	for _, expected := range expectedStrings {
+		if !strings.Contains(output, expected) {
+			t.Errorf("Expected output to contain '%s', but it was not found", expected)
+		}
+	}
+
+	// Verify that the output contains some kind of formatting
+	if !strings.Contains(output, "────") {
+		t.Error("Expected output to contain separator lines")
 	}
 }

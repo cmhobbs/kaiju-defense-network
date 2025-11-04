@@ -81,7 +81,6 @@ func GenerateMultiple(count int) []Sighting {
 }
 
 // Print output for a single kaiju sighting to stdout.
-// TODO test this function
 func PrintSingleSighting(sighting Sighting) {
 	kaiju := sighting.Kaiju
 	sightingTime := sighting.Timestamp
